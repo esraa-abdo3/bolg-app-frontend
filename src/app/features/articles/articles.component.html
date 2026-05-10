@@ -1,0 +1,94 @@
+<div class="app-layout">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a routerLink="/articles" class="nav-brand">
+      <span>✍️</span> BlogSpace
+    </a>
+    <div class="nav-actions">
+      @if (currentUser()) {
+        <span class="nav-user">
+          👤 {{ currentUser()!.username }}
+          <span class="role-badge role-{{ currentUser()!.role }}">{{ currentUser()!.role }}</span>
+        </span>
+        <a routerLink="/editor" class="btn btn-primary btn-sm">+ New Article</a>
+        <button class="btn btn-ghost btn-sm" (click)="logout()">Sign out</button>
+      } @else {
+        <a routerLink="/login" class="btn btn-primary btn-sm">Sign in</a>
+        <a routerLink="/register" class="btn btn-outline btn-sm">Register</a>
+      }
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>{{ currentUser()?.role === 'manager' ? 'All Articles' : 'My Feed' }}</h1>
+      <p>{{ currentUser() ? 'Articles you have access to' : 'Public articles' }}</p>
+    </div>
+
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="state-box">
+        <div class="spinner-lg"></div>
+        <p>Loading articles…</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @if (error() && !loading()) {
+      <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="btn btn-ghost btn-sm" (click)="loadPosts()">Retry</button>
+      </div>
+    }
+
+    <!-- Empty state -->
+    @if (!loading() && !error() && posts().length === 0) {
+      <div class="state-box empty-state">
+        <span class="state-icon">📄</span>
+        <h3>No articles yet</h3>
+        <p>Be the first to share something!</p>
+        @if (currentUser()) {
+          <a routerLink="/editor" class="btn btn-primary">Write an article</a>
+        }
+      </div>
+    }
+
+    <!-- Articles grid -->
+    @if (!loading() && posts().length > 0) {
+      <div class="articles-grid">
+        @for (post of posts(); track post._id) {
+          <article class="article-card">
+            @if (post.images && post.images.length > 0) {
+              <div class="article-image">
+                <img [src]="post.images[0]" [alt]="post.title" loading="lazy" />
+              </div>
+            } @else {
+              <div class="article-no-image">📝</div>
+            }
+
+            <div class="article-body">
+              <h2 class="article-title">{{ post.title }}</h2>
+              <p class="article-excerpt">
+                {{ post.content.length > 160 ? (post.content | slice:0:160) + '…' : post.content }}
+              </p>
+              <div class="article-meta">
+                <span class="article-author">By {{ getAuthorName(post) }}</span>
+                <span class="article-date">{{ formatDate(post.createdAt) }}</span>
+              </div>
+
+              @if (currentUser() && isOwner(post)) {
+                <div class="article-actions">
+                  <button class="btn btn-outline btn-sm" (click)="editPost(post)">✏️ Edit</button>
+                  <button class="btn btn-danger btn-sm" (click)="deletePost(post)"
+                    [disabled]="deletingId() === post._id">
+                    {{ deletingId() === post._id ? 'Deleting…' : '🗑 Delete' }}
+                  </button>
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </main>
+</div>

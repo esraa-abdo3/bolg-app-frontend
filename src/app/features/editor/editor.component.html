@@ -1,0 +1,89 @@
+<div class="app-layout">
+  <nav class="navbar">
+    <a routerLink="/articles" class="nav-brand">
+      <span>✍️</span> BlogSpace
+    </a>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm" (click)="cancel()">← Back to articles</button>
+    </div>
+  </nav>
+
+  <main class="container container-narrow">
+    <div class="page-header">
+      <h1>{{ editId() ? 'Edit Article' : 'New Article' }}</h1>
+      <p>{{ editId() ? 'Update your article below' : 'Write something worth reading' }}</p>
+    </div>
+
+    @if (loadingPost()) {
+      <div class="state-box">
+        <div class="spinner-lg"></div>
+        <p>Loading article…</p>
+      </div>
+    }
+
+    @if (!loadingPost()) {
+      @if (error()) {
+        <div class="alert alert-error">{{ error() }}</div>
+      }
+      @if (success()) {
+        <div class="alert alert-success">✓ {{ success() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="editor-form">
+
+        <div class="form-group">
+          <label for="title">
+            Title <span class="required">*</span>
+          </label>
+          <input id="title" type="text" formControlName="title"
+            placeholder="Give your article a compelling title…"
+            [class.invalid]="f['title'].invalid && f['title'].touched" />
+          @if (f['title'].touched && f['title'].errors?.['required']) {
+            <span class="field-error">Title is required</span>
+          }
+          @if (f['title'].touched && f['title'].errors?.['minlength']) {
+            <span class="field-error">Title must be at least 3 characters</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="content">
+            Content <span class="required">*</span>
+          </label>
+          <textarea id="content" formControlName="content" rows="16"
+            placeholder="Write your article content here…"
+            [class.invalid]="f['content'].invalid && f['content'].touched"></textarea>
+          @if (f['content'].touched && f['content'].errors?.['required']) {
+            <span class="field-error">Content is required</span>
+          }
+          @if (f['content'].touched && f['content'].errors?.['minlength']) {
+            <span class="field-error">Content must be at least 10 characters</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="images">
+            Images <span class="optional">(optional — up to 5)</span>
+          </label>
+          <div class="file-drop-zone">
+            <input id="images" type="file" accept="image/*" multiple (change)="onFileChange($event)" />
+            @if (selectedImages().length > 0) {
+              <span class="file-count">✓ {{ selectedImages().length }} image(s) selected</span>
+            } @else {
+              <span class="file-hint">Click to choose images</span>
+            }
+          </div>
+        </div>
+
+        <div class="editor-actions">
+          <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="loading()">
+            @if (loading()) { <span class="spinner"></span> }
+            {{ loading() ? 'Saving…' : (editId() ? 'Update Article' : 'Publish Article') }}
+          </button>
+        </div>
+
+      </form>
+    }
+  </main>
+</div>
