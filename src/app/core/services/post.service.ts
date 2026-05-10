@@ -8,7 +8,7 @@ import { PostsResponse, SinglePostResponse } from '../../shared/models/post.mode
 @Injectable({ providedIn: 'root' })
 export class PostService {
   private http: HttpClient = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/posts`;
+  private apiUrl = `${environment.apiUrl}/api/v1/posts`;
 
   getMyFeed(page = 1, limit = 10): Observable<PostsResponse> {
     const params = new HttpParams().set('page', page).set('limit', limit);
